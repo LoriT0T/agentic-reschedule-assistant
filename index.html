@@ -158,6 +158,14 @@
   footer a{font-weight:600}
   footer .fnote{margin-top:8px;max-width:74ch}
 
+  /* watch / recording */
+  .watch{padding:34px 0 8px}
+  .watch .shell{max-width:880px;margin:0 auto;border:1px solid #1e293b;border-radius:14px;overflow:hidden;
+    box-shadow:0 12px 36px rgba(15,23,42,.16);background:#0b1220}
+  .watch .fallback{color:#cbd5e1;padding:26px;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .watch .fallback code{background:#0b1220;border:1px solid #334155;color:#e6edf6}
+  .watch .cap{max-width:740px;margin:16px auto 0;text-align:center;color:var(--muted);font-size:.96rem}
+
   @media(max-width:820px){
     body{font-size:17px}
     .three,.road{grid-template-columns:1fr}
@@ -197,6 +205,17 @@
     </div>
   </div>
 </header>
+
+<section class="watch" aria-label="Watch the assistant run">
+  <div class="wrap">
+    <div class="shell">
+      <div id="player"><div class="fallback">Loading the recording… if it doesn't appear, you can run the
+        exact same five scenarios yourself:<br><code>PYTHONPATH=. python3 demos/run_all.py</code></div></div>
+    </div>
+    <p class="cap">Watch it run — five real scenarios, including how it refuses unsafe requests.
+      Recorded from the actual test scenarios (synthetic data, deterministic model).</p>
+  </div>
+</section>
 
 <section>
   <div class="wrap">
@@ -487,5 +506,24 @@ TRACE:
   </div>
 </footer>
 
+<!-- Recording player: one pinned external dependency (asciinema-player 3.8.0). Everything else is self-contained. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.8.0/dist/bundle/asciinema-player.css">
+<script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.8.0/dist/bundle/asciinema-player.min.js"></script>
+<script>
+  (function () {
+    function init() {
+      if (!window.AsciinemaPlayer) return;            // CDN blocked → fallback text + reproduce command remain
+      var el = document.getElementById('player');
+      if (!el) return;
+      el.innerHTML = '';
+      AsciinemaPlayer.create('demos/demo.cast', el, {
+        autoPlay: true, loop: true, idleTimeLimit: 1.2,
+        fit: 'width', terminalFontSize: 'small', theme: 'asciinema', poster: 'npt:0:2'
+      });
+    }
+    if (document.readyState !== 'loading') init();
+    else document.addEventListener('DOMContentLoaded', init);
+  })();
+</script>
 </body>
 </html>
